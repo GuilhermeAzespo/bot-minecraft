@@ -6,7 +6,7 @@ import {
   EmbedBuilder,
   GuildTextBasedChannel,
 } from 'discord.js';
-import { GuildQueue, Player, Track } from 'discord-player';
+import { DependencyReportGenerator, GuildQueue, Player, Track } from 'discord-player';
 import { DefaultExtractors } from '@discord-player/extractor';
 import { YoutubeExtractor } from 'discord-player-youtubei';
 import type { AppEnv } from '../config/env';
@@ -138,6 +138,34 @@ export async function initMusic(client: Client, env: AppEnv): Promise<Player | n
     console.error('[Música] Erro na fila:', error);
   });
 
+  // ---- Diagnóstico: ajuda a descobrir por que o áudio não sai ----
+  player.events.on('connection', (queue: GuildQueue<MusicMetadata>) => {
+    console.log(`[Música] Conectado na call "${queue.channel?.name}".`);
+    queue.connection?.on('stateChange', (oldState, newState) => {
+      console.log(`[Música][voz] ${oldState.status} -> ${newState.status}`);
+    });
+    queue.connection?.on('error', (err) => console.error('[Música][voz] Erro na conexão:', err));
+  });
+
+  player.events.on('playerSkip', async (queue: GuildQueue<MusicMetadata>, track, reason, description) => {
+    console.warn(`[Música] "${track.title}" foi pulada: ${reason} ${description ?? ''}`);
+    if (String(reason) !== 'Manual') {
+      await queue.metadata?.channel
+        .send(`⚠️ **${track.title}** não pôde ser reproduzida (${description || reason}).`)
+        .catch(() => undefined);
+    }
+  });
+
+  player.events.on('playerFinish', (_queue, track) => {
+    console.log(`[Música] Terminou: "${track.title}"`);
+  });
+
+  if (env.musicDebug) {
+    player.on('debug', (msg) => console.log('[Música][debug]', msg));
+    player.events.on('debug', (_queue, msg) => console.log('[Música][fila]', msg));
+  }
+
+  console.log(`[Música] Dependências de áudio:\n${DependencyReportGenerator.generateString()}`);
   console.log('[Música] Player inicializado.');
   return player;
 }

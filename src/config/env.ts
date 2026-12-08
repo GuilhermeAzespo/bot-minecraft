@@ -22,6 +22,7 @@ export interface AppEnv {
   mcUpdatesMentionRole: string;
   musicEnabled: boolean;
   musicDefaultVolume: number;
+  musicDebug: boolean;
   youtubeCookie: string;
 }
 
@@ -83,6 +84,7 @@ export function loadEnv(): AppEnv {
     mcUpdatesMentionRole: (process.env.MC_UPDATES_MENTION_ROLE ?? '').trim(),
     musicEnabled: parseBoolean(process.env.MUSIC_ENABLED, true),
     musicDefaultVolume: Math.min(parseInteger(process.env.MUSIC_DEFAULT_VOLUME, 50, 1), 100),
+    musicDebug: parseBoolean(process.env.MUSIC_DEBUG, false),
     youtubeCookie: (process.env.YOUTUBE_COOKIE ?? '').trim(),
   };
 }
