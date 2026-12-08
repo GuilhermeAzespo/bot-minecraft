@@ -193,7 +193,7 @@ export async function handleMusicCommand(
           nodeOptions: {
             metadata: { channel: interaction.channel } as MusicMetadata,
             volume: env.musicDefaultVolume,
-            selfDeaf: true,
+            selfDeaf: false,
             leaveOnEmpty: true,
             leaveOnEmptyCooldown: 60_000,
             leaveOnEnd: true,
