@@ -45,6 +45,7 @@ function buildHelpEmbed(env: AppEnv): EmbedBuilder {
       name: '🎵 Música (entre numa call primeiro)',
       value: [
         '`/tocar <nome ou link>` — toca ou adiciona à fila',
+        '`/radio <estilo>` — rádio sem parar (rock, sertanejo, funk, pagode...)',
         '`/pausar` • `/pular` • `/parar`',
         '`/fila` • `/tocando` • `/embaralhar`',
         '`/volume <1-100>` • `/loop <modo>`',

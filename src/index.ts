@@ -16,6 +16,7 @@ import { handleSlashCommand, registerGuildCommands } from './commands';
 import { startStatusMonitor } from './services/statusMonitor';
 import { startUpdatesMonitor } from './services/updatesMonitor';
 import { initMusic } from './services/music';
+import { ensureBlueprintTextChannel } from './utils/channels';
 import { handleMusicButton, isMusicButton } from './commands/music';
 import { ANNOUNCE_MODAL_PREFIX, handleAnnounceModal } from './commands/announce';
 
@@ -76,6 +77,9 @@ async function main(): Promise<void> {
     } catch (err) {
       console.error('[Bot] Falha ao registrar slash commands:', err);
     }
+
+    // Garante que os canais novos existam mesmo sem rodar o "npm run sync"
+    await ensureBlueprintTextChannel(guild, CHANNELS.MUSICAS, env);
 
     stopStatusMonitor = startStatusMonitor(readyClient, env);
     stopUpdatesMonitor = startUpdatesMonitor(readyClient, env);

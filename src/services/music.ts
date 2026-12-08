@@ -10,6 +10,7 @@ import { DependencyReportGenerator, GuildQueue, Player, Track } from 'discord-pl
 import { DefaultExtractors } from '@discord-player/extractor';
 import { YoutubeExtractor } from 'discord-player-youtubei';
 import type { AppEnv } from '../config/env';
+import { getRadioState, refillRadioIfNeeded, stopRadio } from './radio';
 
 export interface MusicMetadata {
   channel: GuildTextBasedChannel;
@@ -54,9 +55,12 @@ export function buildMusicControls(paused = false): ActionRowBuilder<ButtonBuild
 }
 
 export function buildNowPlayingEmbed(queue: GuildQueue, track: Track): EmbedBuilder {
+  const radio = getRadioState(queue.guild.id);
   const embed = new EmbedBuilder()
-    .setColor(0x1db954)
-    .setAuthor({ name: '🎵 Tocando agora' })
+    .setColor(radio ? 0xe67e22 : 0x1db954)
+    .setAuthor({
+      name: radio ? `📻 Rádio ${radio.station.emoji} ${radio.station.name} • Tocando agora` : '🎵 Tocando agora',
+    })
     .setTitle(track.title.slice(0, 256))
     .setURL(track.url || null)
     .addFields(
@@ -95,6 +99,11 @@ export async function initMusic(client: Client, env: AppEnv): Promise<Player | n
   }
 
   player.events.on('playerStart', async (queue: GuildQueue<MusicMetadata>, track) => {
+    if (player) {
+      void refillRadioIfNeeded(player, queue).catch((err) =>
+        console.error('[Rádio] Falha ao buscar mais músicas:', err)
+      );
+    }
     await queue.metadata?.channel
       .send({ embeds: [buildNowPlayingEmbed(queue, track)], components: [buildMusicControls()] })
       .catch(() => undefined);
@@ -115,7 +124,17 @@ export async function initMusic(client: Client, env: AppEnv): Promise<Player | n
       .catch(() => undefined);
   });
 
+  player.events.on('queueDelete', (queue) => stopRadio(queue.guild.id));
+  player.events.on('disconnect', (queue) => stopRadio(queue.guild.id));
+
   player.events.on('emptyQueue', async (queue: GuildQueue<MusicMetadata>) => {
+    if (getRadioState(queue.guild.id)) {
+      stopRadio(queue.guild.id);
+      await queue.metadata?.channel
+        .send('📻 A rádio ficou sem músicas novas para tocar. Use `/radio` para ligar de novo.')
+        .catch(() => undefined);
+      return;
+    }
     await queue.metadata?.channel
       .send('✅ A fila acabou! Use `/tocar` para adicionar mais músicas.')
       .catch(() => undefined);

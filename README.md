@@ -13,6 +13,8 @@ Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, veri
 - **Atualizações do Minecraft (`#🆕・atualizações-mc`)**: o bot verifica o feed oficial da Mojang e anuncia automaticamente cada nova versão (e, se quiser, snapshots), com imagem oficial, resumo e link para o changelog. O canal é criado sozinho se não existir.
 - **Avisos Oficiais (`/aviso`)**: a staff escolhe o tipo (Atualização do servidor, Manutenção, Evento, Importante, Geral), quem mencionar e uma imagem opcional; um formulário abre para escrever título, mensagem, versão e data.
 - **Música na call**: `/tocar` aceita nome da música ou links do YouTube, Spotify, SoundCloud, Apple Music e Vimeo, com fila, loop, autoplay, volume e botões de controle (⏸️ ⏭️ ⏹️ 📜).
+- **Rádio (`/radio`)**: 15 estações (Rock Nacional, Rock Internacional, Metal, Sertanejo, Funk, Pagode, Forró, MPB, Rap, Pop, Eletrônica, Anos 80, Reggae, Lo-fi e Aleatória) que tocam músicas aleatórias sem parar e se reabastecem sozinhas. Um `/tocar` com a rádio ligada entra como próxima música.
+- **Canal de músicas (`#🎵・músicas`)**: criado automaticamente em `🌍 MUNDO VANILLA` para a galera compartilhar músicas e usar os comandos.
 - **Presença ao vivo**: o perfil do bot mostra "Jogando 3/20 no Amigos Vanilla" com os jogadores online.
 - **Área Privada da Staff (`🛡️ ADMINISTRAÇÃO`)**: canais `#🛡️・chat-staff`, `#📋・logs-servidor` e `🔊 Sala do Conselho` visíveis apenas para Rei e Guardiões.
 - **Auditoria e Sincronização via CLI**: scripts `npm run audit` e `npm run sync` para inspecionar e padronizar cargos e permissões sem apagar canais existentes.
@@ -36,6 +38,7 @@ Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, veri
 - `/ip` — Exibe o endereço, porta e versão do servidor Minecraft.
 - `/status` — Consulta o status ao vivo do servidor e os jogadores online.
 - `/versao-mc` — Mostra a última versão oficial e o último snapshot do Minecraft Java.
+- `/radio <estilo>` — Liga uma rádio sem parar do gênero escolhido.
 - `/tocar <busca>` • `/pausar` • `/pular` • `/parar` • `/fila` • `/tocando` • `/volume` • `/loop` • `/embaralhar` — Música na call.
 - `/aviso` *(Staff)* — Publica um aviso oficial (atualização do servidor, manutenção, evento...).
 - `/painel-regras` *(Staff)* — Publica ou atualiza o painel de regras com o botão de verificação.
