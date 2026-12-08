@@ -16,6 +16,13 @@ export interface AppEnv {
   mcVersion: string;
   mcStatusIntervalSec: number;
   allowAldeaoInvite: boolean;
+  mcUpdatesEnabled: boolean;
+  mcUpdatesIncludeSnapshots: boolean;
+  mcUpdatesIntervalMin: number;
+  mcUpdatesMentionRole: string;
+  musicEnabled: boolean;
+  musicDefaultVolume: number;
+  youtubeCookie: string;
 }
 
 function parseInteger(raw: string | undefined, fallback: number, min = 1): number {
@@ -70,5 +77,12 @@ export function loadEnv(): AppEnv {
     mcVersion: (process.env.MC_VERSION ?? '1.21.x').trim(),
     mcStatusIntervalSec: parseInteger(process.env.MC_STATUS_INTERVAL_SEC, 60, 30),
     allowAldeaoInvite: parseBoolean(process.env.ALLOW_ALDEAO_INVITE, false),
+    mcUpdatesEnabled: parseBoolean(process.env.MC_UPDATES_ENABLED, true),
+    mcUpdatesIncludeSnapshots: parseBoolean(process.env.MC_UPDATES_INCLUDE_SNAPSHOTS, false),
+    mcUpdatesIntervalMin: parseInteger(process.env.MC_UPDATES_INTERVAL_MIN, 30, 5),
+    mcUpdatesMentionRole: (process.env.MC_UPDATES_MENTION_ROLE ?? '').trim(),
+    musicEnabled: parseBoolean(process.env.MUSIC_ENABLED, true),
+    musicDefaultVolume: Math.min(parseInteger(process.env.MUSIC_DEFAULT_VOLUME, 50, 1), 100),
+    youtubeCookie: (process.env.YOUTUBE_COOKIE ?? '').trim(),
   };
 }

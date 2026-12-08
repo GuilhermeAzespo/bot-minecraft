@@ -14,6 +14,10 @@ import { findChannelByName, resolveCoreRoles } from './utils/roles';
 import { buildWelcomeEmbed, VERIFY_BUTTON_ID } from './utils/panels';
 import { handleSlashCommand, registerGuildCommands } from './commands';
 import { startStatusMonitor } from './services/statusMonitor';
+import { startUpdatesMonitor } from './services/updatesMonitor';
+import { initMusic } from './services/music';
+import { handleMusicButton, isMusicButton } from './commands/music';
+import { ANNOUNCE_MODAL_PREFIX, handleAnnounceModal } from './commands/announce';
 
 async function sendServerLog(
   member: GuildMember,
@@ -33,10 +37,21 @@ async function main(): Promise<void> {
   const env = loadEnv();
 
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildVoiceStates,
+    ],
   });
 
   let stopStatusMonitor: (() => void) | null = null;
+  let stopUpdatesMonitor: (() => void) | null = null;
+
+  try {
+    await initMusic(client, env);
+  } catch (err) {
+    console.error('[Música] Falha ao inicializar — comandos de música ficarão indisponíveis:', err);
+  }
 
   client.once(Events.ClientReady, async (readyClient) => {
     console.log(`[Bot] Conectado como ${readyClient.user.tag}`);
@@ -56,19 +71,30 @@ async function main(): Promise<void> {
     await guild.channels.fetch();
 
     try {
-      await registerGuildCommands(guild);
+      await registerGuildCommands(guild, env);
       console.log(`[Bot] Slash commands registrados em "${guild.name}".`);
     } catch (err) {
       console.error('[Bot] Falha ao registrar slash commands:', err);
     }
 
     stopStatusMonitor = startStatusMonitor(readyClient, env);
+    stopUpdatesMonitor = startUpdatesMonitor(readyClient, env);
   });
 
   client.on(Events.InteractionCreate, async (interaction) => {
     try {
       if (interaction.isChatInputCommand()) {
         await handleSlashCommand(interaction, env);
+        return;
+      }
+
+      if (interaction.isModalSubmit() && interaction.customId.startsWith(ANNOUNCE_MODAL_PREFIX)) {
+        await handleAnnounceModal(interaction, env);
+        return;
+      }
+
+      if (interaction.isButton() && isMusicButton(interaction.customId)) {
+        await handleMusicButton(interaction);
         return;
       }
 
@@ -213,6 +239,7 @@ async function main(): Promise<void> {
   const shutdown = (signal: string) => {
     console.log(`[Bot] Recebido ${signal}, encerrando...`);
     stopStatusMonitor?.();
+    stopUpdatesMonitor?.();
     client.destroy();
     process.exit(0);
   };

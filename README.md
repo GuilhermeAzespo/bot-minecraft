@@ -10,6 +10,10 @@ Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, veri
 - **Boas-vindas Temáticas (`#👋・bem-vindo`)**: mensagem automática de boas-vindas com avatar, atalho para IP/chat e contagem de membros após aceitar as regras.
 - **IP e Avisos (`#📢・ip-e-avisos`)**: painel fixo com endereço, porta, edição e versão do servidor Minecraft.
 - **Monitor 24/7 do Minecraft (`#🟢・status-servidor`)**: consulta periodicamente o servidor Minecraft (Java ou Bedrock), atualiza o card de status com jogadores online e latência, e registra quedas/retornos em `#📋・logs-servidor`.
+- **Atualizações do Minecraft (`#🆕・atualizações-mc`)**: o bot verifica o feed oficial da Mojang e anuncia automaticamente cada nova versão (e, se quiser, snapshots), com imagem oficial, resumo e link para o changelog. O canal é criado sozinho se não existir.
+- **Avisos Oficiais (`/aviso`)**: a staff escolhe o tipo (Atualização do servidor, Manutenção, Evento, Importante, Geral), quem mencionar e uma imagem opcional; um formulário abre para escrever título, mensagem, versão e data.
+- **Música na call**: `/tocar` aceita nome da música ou links do YouTube, Spotify, SoundCloud, Apple Music e Vimeo, com fila, loop, autoplay, volume e botões de controle (⏸️ ⏭️ ⏹️ 📜).
+- **Presença ao vivo**: o perfil do bot mostra "Jogando 3/20 no Amigos Vanilla" com os jogadores online.
 - **Área Privada da Staff (`🛡️ ADMINISTRAÇÃO`)**: canais `#🛡️・chat-staff`, `#📋・logs-servidor` e `🔊 Sala do Conselho` visíveis apenas para Rei e Guardiões.
 - **Auditoria e Sincronização via CLI**: scripts `npm run audit` e `npm run sync` para inspecionar e padronizar cargos e permissões sem apagar canais existentes.
 
@@ -28,8 +32,12 @@ Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, veri
 
 ## 💬 Comandos Slash no Discord
 
+- `/ajuda` — Lista todos os comandos.
 - `/ip` — Exibe o endereço, porta e versão do servidor Minecraft.
 - `/status` — Consulta o status ao vivo do servidor e os jogadores online.
+- `/versao-mc` — Mostra a última versão oficial e o último snapshot do Minecraft Java.
+- `/tocar <busca>` • `/pausar` • `/pular` • `/parar` • `/fila` • `/tocando` • `/volume` • `/loop` • `/embaralhar` — Música na call.
+- `/aviso` *(Staff)* — Publica um aviso oficial (atualização do servidor, manutenção, evento...).
 - `/painel-regras` *(Staff)* — Publica ou atualiza o painel de regras com o botão de verificação.
 - `/painel-info` *(Staff)* — Publica ou atualiza o painel de IP e informações.
 - `/auditar` *(Rei/Admin)* — Verifica rapidamente a hierarquia do bot, cargos e segurança do `@everyone`.
@@ -55,6 +63,13 @@ Use o arquivo [`.env.example`](.env.example) como base para criar o `.env` local
 | `MC_VERSION` | Versão exibida nos painéis | `26.3.0` |
 | `MC_STATUS_INTERVAL_SEC` | Intervalo de atualização do status (mínimo `30`) | `60` |
 | `ALLOW_ALDEAO_INVITE` | Permite que Aldeões criem convites (`true` / `false`) | `false` |
+| `MC_UPDATES_ENABLED` | Anuncia novas versões do Minecraft | `true` |
+| `MC_UPDATES_INCLUDE_SNAPSHOTS` | Também anuncia snapshots / pre-releases | `false` |
+| `MC_UPDATES_INTERVAL_MIN` | Intervalo de verificação em minutos (mínimo `5`) | `30` |
+| `MC_UPDATES_MENTION_ROLE` | Cargo mencionado em versões novas (vazio = nenhum) | `Aldeão` |
+| `MUSIC_ENABLED` | Liga os comandos de música | `true` |
+| `MUSIC_DEFAULT_VOLUME` | Volume inicial (1–100) | `50` |
+| `YOUTUBE_COOKIE` | *(opcional)* Cookie de conta do YouTube para reduzir bloqueios | — |
 
 > O matching de cargos e canais ignora emojis, acentos e pontuação (ex.: `Rei do Overworld` encontra `👑・Rei do Overworld`).
 
@@ -83,6 +98,7 @@ Use o arquivo [`.env.example`](.env.example) como base para criar o `.env` local
    ```bash
    npm run dev
    ```
+   > Para a música funcionar localmente é preciso ter o **ffmpeg** no PATH (no Windows: `winget install ffmpeg`). No Docker/EasyPanel ele já é instalado automaticamente.
 
 ---
 
@@ -94,3 +110,4 @@ Use o arquivo [`.env.example`](.env.example) como base para criar o `.env` local
 4. Em **Build**, selecione **Dockerfile** (o [`Dockerfile`](Dockerfile) da raiz faz build multi-stage com Node 22 Alpine).
 5. Em **Environment Variables**, adicione as variáveis da tabela acima (`DISCORD_TOKEN`, `DISCORD_GUILD_ID`, `MC_SERVER_NAME`, `MC_HOST`, `MC_PORT`, `MC_EDITION`, `MC_VERSION`, etc.).
 6. Clique em **Deploy**. O bot ficará online 24/7 atendendo o botão de verificação, os comandos `/` e atualizando `#🟢・status-servidor`.
+7. O canal `#🆕・atualizações-mc` é criado automaticamente na primeira execução (o bot precisa da permissão **Gerenciar Canais**). Na primeira vez ele anuncia a versão atual; depois, só as novas.

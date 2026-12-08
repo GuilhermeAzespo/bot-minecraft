@@ -1,5 +1,7 @@
 node_modules/
 dist/
 .env
+# Arquivo local com credenciais do GitHub — NUNCA commitar
+Github
 audit-snapshot.json
 *.log

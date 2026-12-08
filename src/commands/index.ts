@@ -21,9 +21,56 @@ import {
   upsertPanelMessage,
   VERIFY_BUTTON_ID,
 } from '../utils/panels';
+import { fetchVersionManifest, wikiUrl } from '../utils/mojang';
+import { buildAnnounceCommand, handleAnnounceCommand } from './announce';
+import { buildMusicCommands, handleMusicCommand, MUSIC_COMMAND_NAMES } from './music';
 
-export function buildSlashCommands() {
+function buildHelpEmbed(env: AppEnv): EmbedBuilder {
+  const embed = new EmbedBuilder()
+    .setColor(0x5865f2)
+    .setTitle(`📖 Comandos do bot — ${env.mcServerName}`)
+    .addFields(
+      {
+        name: '⛏️ Servidor Minecraft',
+        value: [
+          '`/ip` — IP, porta e versão do servidor',
+          '`/status` — quem está online agora',
+          '`/versao-mc` — última versão oficial do Minecraft',
+        ].join('\n'),
+      }
+    );
+
+  if (env.musicEnabled) {
+    embed.addFields({
+      name: '🎵 Música (entre numa call primeiro)',
+      value: [
+        '`/tocar <nome ou link>` — toca ou adiciona à fila',
+        '`/pausar` • `/pular` • `/parar`',
+        '`/fila` • `/tocando` • `/embaralhar`',
+        '`/volume <1-100>` • `/loop <modo>`',
+      ].join('\n'),
+    });
+  }
+
+  embed.addFields({
+    name: '🛡️ Staff',
+    value: [
+      '`/aviso` — publica aviso oficial (atualização, manutenção, evento...)',
+      '`/painel-regras` • `/painel-info` • `/auditar`',
+    ].join('\n'),
+  });
+
+  return embed;
+}
+
+export function buildSlashCommands(env: AppEnv) {
   return [
+    ...(env.musicEnabled ? buildMusicCommands() : []),
+    buildAnnounceCommand(),
+    new SlashCommandBuilder()
+      .setName('versao-mc')
+      .setDescription('Mostra a última versão oficial e o último snapshot do Minecraft Java.'),
+    new SlashCommandBuilder().setName('ajuda').setDescription('Lista todos os comandos do bot.'),
     new SlashCommandBuilder()
       .setName('ip')
       .setDescription('Mostra o IP, porta e versão do servidor Minecraft.'),
@@ -48,8 +95,8 @@ export function buildSlashCommands() {
 /**
  * Registra os slash commands diretamente na guild alvo (atualizacao instantanea).
  */
-export async function registerGuildCommands(guild: Guild): Promise<void> {
-  const definitions = buildSlashCommands().map((cmd) => cmd.toJSON());
+export async function registerGuildCommands(guild: Guild, env: AppEnv): Promise<void> {
+  const definitions = buildSlashCommands(env).map((cmd) => cmd.toJSON());
   await guild.commands.set(definitions);
 }
 
@@ -68,7 +115,59 @@ export async function handleSlashCommand(
     return;
   }
 
+  if (MUSIC_COMMAND_NAMES.has(interaction.commandName)) {
+    await handleMusicCommand(interaction, env);
+    return;
+  }
+
   switch (interaction.commandName) {
+    case 'aviso': {
+      await handleAnnounceCommand(interaction);
+      return;
+    }
+
+    case 'ajuda': {
+      await interaction.reply({ embeds: [buildHelpEmbed(env)], flags: MessageFlags.Ephemeral });
+      return;
+    }
+
+    case 'versao-mc': {
+      await interaction.deferReply();
+      try {
+        const manifest = await fetchVersionManifest();
+        const release = manifest.versions.find((v) => v.id === manifest.latest.release);
+        const snapshot = manifest.versions.find((v) => v.id === manifest.latest.snapshot);
+        const ts = (iso?: string) => (iso ? `<t:${Math.floor(new Date(iso).getTime() / 1000)}:D>` : '');
+
+        const embed = new EmbedBuilder()
+          .setColor(0x57f287)
+          .setTitle('📦 Versões do Minecraft Java Edition')
+          .addFields(
+            {
+              name: '✅ Última versão oficial',
+              value: `[\`${manifest.latest.release}\`](${wikiUrl(manifest.latest.release)}) ${ts(release?.releaseTime)}`,
+              inline: true,
+            },
+            {
+              name: '🧪 Último snapshot',
+              value: `[\`${manifest.latest.snapshot}\`](${wikiUrl(manifest.latest.snapshot)}) ${ts(snapshot?.releaseTime)}`,
+              inline: true,
+            },
+            {
+              name: `🏡 Versão do ${env.mcServerName}`,
+              value: `\`${env.mcVersion}\``,
+              inline: true,
+            }
+          )
+          .setTimestamp();
+        await interaction.editReply({ embeds: [embed] });
+      } catch (err) {
+        console.error('[versao-mc] Falha ao consultar Mojang:', err);
+        await interaction.editReply('Não consegui consultar a Mojang agora. Tente novamente em instantes.');
+      }
+      return;
+    }
+
     case 'ip': {
       const panel = buildInfoPanel(env);
       await interaction.reply({ embeds: panel.embeds });

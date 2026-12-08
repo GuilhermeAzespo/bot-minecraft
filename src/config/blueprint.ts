@@ -42,6 +42,7 @@ export const CHANNELS = {
   BOAS_VINDAS: '👋・bem-vindo',
   IP_E_INFO: '📢・ip-e-avisos',
   STATUS_SERVIDOR: '🟢・status-servidor',
+  ATUALIZACOES_MC: '🆕・atualizações-mc',
   CHAT_GERAL: '💬・chat-geral',
   COORDENADAS: '🧭・localizações',
   CONSTRUCOES: '📸・prints-e-builds',
@@ -177,6 +178,12 @@ export const SERVER_BLUEPRINT: CategoryBlueprintSpec[] = [
         preset: 'info-readonly',
         topic: 'Status ao vivo do servidor Minecraft Amigos Vanilla.',
       },
+      {
+        name: CHANNELS.ATUALIZACOES_MC,
+        type: ChannelType.GuildText,
+        preset: 'announcements',
+        topic: 'Novas versões e snapshots do Minecraft, postadas automaticamente pelo bot.',
+      },
     ],
   },
   {
@@ -270,7 +277,7 @@ export function buildOverwritesForPreset(
     overwrites.push({
       id: botMemberId,
       allow: isVoice
-        ? [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]
+        ? [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak]
         : [
             PermissionFlagsBits.ViewChannel,
             PermissionFlagsBits.SendMessages,

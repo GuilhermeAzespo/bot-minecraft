@@ -81,7 +81,8 @@ export function buildInfoPanel(env: AppEnv): PanelPayload {
       { name: '📦 Versão Recomendada', value: `\`${env.mcVersion}\``, inline: true },
       {
         name: '💡 Comandos Úteis no Discord',
-        value: 'Use `/ip` para copiar o endereço rapidamente ou `/status` para ver quem está online.',
+        value:
+          'Use `/ip` para copiar o endereço, `/status` para ver quem está online, `/tocar` para ouvir música na call e `/ajuda` para ver todos os comandos.',
         inline: false,
       }
     )

@@ -9,6 +9,9 @@ RUN npm run build
 
 FROM node:22-alpine AS runner
 
+# ffmpeg é necessário para transcodificar o áudio do módulo de música
+RUN apk add --no-cache ffmpeg
+
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./

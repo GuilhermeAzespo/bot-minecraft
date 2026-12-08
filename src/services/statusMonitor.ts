@@ -1,4 +1,4 @@
-import { ChannelType, Client, EmbedBuilder, TextChannel } from 'discord.js';
+import { ActivityType, ChannelType, Client, EmbedBuilder, TextChannel } from 'discord.js';
 import type { AppEnv } from '../config/env';
 import { CHANNELS } from '../config/blueprint';
 import { findChannelByName } from '../utils/roles';
@@ -35,6 +35,21 @@ export function startStatusMonitor(client: Client, env: AppEnv): () => void {
 
       const result = await queryMinecraftServer(env);
       const embed = buildStatusEmbed(env, result);
+
+      // Mostra os jogadores online no "Jogando ..." do perfil do bot
+      if (result.configured) {
+        client.user.setPresence({
+          status: result.online ? 'online' : 'dnd',
+          activities: [
+            {
+              name: result.online
+                ? `${result.playersOnline}/${result.playersMax} no ${env.mcServerName}`
+                : `${env.mcServerName} offline`,
+              type: ActivityType.Playing,
+            },
+          ],
+        });
+      }
 
       await upsertPanelMessage(
         statusChannel,
