@@ -2,7 +2,7 @@
   <img src="banner.png" alt="Herobrine — Bot do Amigos Vanilla" width="100%" />
 </p>
 
-Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, verificação por regras, boas-vindas e monitoramento 24/7 de um servidor de **Minecraft Survival Vanilla** no Discord, pronto para rodar no **EasyPanel** via Docker.
+Bot desenvolvido para automatizar a gestão de servidores de Minecraft Survival Vanilla no Discord. Centraliza controle de permissões, verificação de regras, boas-vindas e monitoramento 24/7 — pronto para deploy rápido no EasyPanel via Docker.
 
 ---
 
