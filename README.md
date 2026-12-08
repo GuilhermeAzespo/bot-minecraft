@@ -1,4 +1,6 @@
-# 💀 Herobrine — Bot do Amigos Vanilla
+<p align="center">
+  <img src="assets/banner.png" alt="Herobrine — Bot do Amigos Vanilla" width="100%" />
+</p>
 
 Bot em **TypeScript (`discord.js` v14)** criado para gerenciar permissões, verificação por regras, boas-vindas e monitoramento 24/7 de um servidor de **Minecraft Survival Vanilla** no Discord, pronto para rodar no **EasyPanel** via Docker.
 
